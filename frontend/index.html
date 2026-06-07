@@ -1,0 +1,274 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Placement Tracker Pro</title>
+    <style>
+        :root {
+            --bg-gradient: linear-gradient(135deg, #0f172a 0%, #1e1b4b 100%);
+            --card-bg: rgba(30, 41, 59, 0.7);
+            --border-color: rgba(255, 255, 255, 0.08);
+            --text-main: #f8fafc;
+            --text-muted: #94a3b8;
+            --primary: #6366f1;
+            --primary-hover: #4f46e5;
+            --success: #10b981;
+            --success-bg: rgba(16, 185, 129, 0.15);
+            --danger: #ef4444;
+            --danger-bg: rgba(239, 68, 68, 0.15);
+            --pending: #3b82f6;
+            --pending-bg: rgba(59, 130, 246, 0.15);
+        }
+
+        body { 
+            font-family: 'Segoe UI', Roboto, Helvetica, Arial, sans-serif; 
+            margin: 0; 
+            padding: 40px 20px;
+            background: var(--bg-gradient); 
+            color: var(--text-main);
+            min-height: 100vh;
+            display: flex; 
+            flex-direction: column;
+            align-items: center;
+            box-sizing: border-box;
+        }
+
+        h1 {
+            font-size: 2.5rem;
+            font-weight: 800;
+            margin-bottom: 40px;
+            background: linear-gradient(to right, #6366f1, #a855f7, #ec4899);
+            background-clip: text;
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+            letter-spacing: -0.05em;
+        }
+
+        .dashboard-grid {
+            display: flex; 
+            gap: 30px; 
+            flex-wrap: wrap; 
+            justify-content: center; 
+            width: 100%;
+            max-width: 1200px;
+        }
+
+        .section-card { 
+            background: var(--card-bg); 
+            backdrop-filter: blur(16px);
+            -webkit-backdrop-filter: blur(16px);
+            padding: 30px; 
+            border-radius: 20px; 
+            border: 1px solid var(--border-color);
+            box-shadow: 0 20px 40px rgba(0, 0, 0, 0.3); 
+            width: 360px; 
+            min-height: 500px; 
+            display: flex;
+            flex-direction: column;
+            box-sizing: border-box;
+            transition: transform 0.3s ease, box-shadow 0.3s ease;
+        }
+
+        .section-card:hover {
+            transform: translateY(-5px);
+            box-shadow: 0 30px 60px rgba(99, 102, 241, 0.15);
+            border-color: rgba(99, 102, 241, 0.4);
+        }
+
+        h2 { 
+            font-size: 1.5rem;
+            font-weight: 700;
+            color: var(--text-main); 
+            margin-top: 0;
+            margin-bottom: 24px;
+            padding-bottom: 12px; 
+            border-bottom: 2px solid rgba(99, 102, 241, 0.2); 
+            letter-spacing: -0.02em;
+        }
+
+        form { 
+            display: flex; 
+            flex-direction: column; 
+            gap: 14px; 
+            margin-bottom: 30px; 
+        }
+
+        input, select, button { 
+            padding: 12px 16px; 
+            font-size: 14px; 
+            border: 1px solid var(--border-color); 
+            border-radius: 12px; 
+            background: rgba(15, 23, 42, 0.6);
+            color: var(--text-main);
+            outline: none;
+            transition: all 0.2s ease;
+            box-sizing: border-box;
+        }
+
+        input::placeholder {
+            color: var(--text-muted);
+        }
+
+        input:focus, select:focus {
+            border-color: var(--primary);
+            box-shadow: 0 0 0 3px rgba(99, 102, 241, 0.25);
+            background: rgba(15, 23, 42, 0.8);
+        }
+
+        select option {
+            background: #1e1b4b;
+            color: var(--text-main);
+        }
+
+        button { 
+            background: linear-gradient(135deg, var(--primary) 0%, #4f46e5 100%); 
+            color: white; 
+            border: none; 
+            cursor: pointer; 
+            font-weight: 600; 
+            letter-spacing: -0.01em;
+            margin-top: 6px;
+            box-shadow: 0 4px 12px rgba(99, 102, 241, 0.3);
+        }
+
+        button:hover { 
+            background: linear-gradient(135deg, #4f46e5 0%, #4338ca 100%); 
+            transform: translateY(-1px);
+            box-shadow: 0 6px 20px rgba(99, 102, 241, 0.4);
+        }
+        
+        button:active {
+            transform: translateY(1px);
+        }
+
+        .list-container {
+            display: flex;
+            flex-direction: column;
+            gap: 12px;
+            overflow-y: auto;
+            max-height: 300px;
+            padding-right: 4px;
+        }
+
+        /* Custom Scrollbar */
+        .list-container::-webkit-scrollbar {
+            width: 6px;
+        }
+        .list-container::-webkit-scrollbar-track {
+            background: transparent;
+        }
+        .list-container::-webkit-scrollbar-thumb {
+            background: rgba(255, 255, 255, 0.1);
+            border-radius: 10px;
+        }
+
+        .data-item { 
+            background: rgba(15, 23, 42, 0.4); 
+            padding: 16px; 
+            border-radius: 12px; 
+            border: 1px solid var(--border-color);
+            font-size: 14px; 
+            line-height: 1.5;
+            transition: all 0.2s ease;
+        }
+
+        .data-item:hover {
+            background: rgba(15, 23, 42, 0.6);
+            border-color: rgba(255, 255, 255, 0.15);
+        }
+
+        /* Custom Status Accents */
+        .status-card-Pending { 
+            border-left: 4px solid var(--pending); 
+            background: var(--pending-bg);
+        }
+        .status-card-Selected { 
+            border-left: 4px solid var(--success); 
+            background: var(--success-bg);
+        }
+        .status-card-Rejected { 
+            border-left: 4px solid var(--danger); 
+            background: var(--danger-bg);
+        }
+
+        .badge {
+            display: inline-block;
+            padding: 4px 8px;
+            font-size: 11px;
+            font-weight: 700;
+            border-radius: 6px;
+            text-transform: uppercase;
+            margin-top: 6px;
+            letter-spacing: 0.05em;
+        }
+
+        .badge-Pending { color: var(--pending); background: rgba(59, 130, 246, 0.2); }
+        .badge-Selected { color: var(--success); background: rgba(16, 185, 129, 0.2); }
+        .badge-Rejected { color: var(--danger); background: rgba(239, 68, 68, 0.2); }
+
+        .text-muted-info {
+            color: var(--text-muted);
+            font-size: 14px;
+            text-align: center;
+            padding: 20px 0;
+        }
+    </style>
+</head>
+<body>
+
+    <h1>Placement Tracker Pro</h1>
+
+    <div class="dashboard-grid">
+        <!-- 1. COMPANIES SECTION -->
+        <div class="section-card">
+            <h2>Companies</h2>
+            <form id="companyForm">
+                <input type="text" id="compName" placeholder="Company Name" required>
+                <input type="text" id="compRole" placeholder="Job Role" required>
+                <input type="number" id="compCtc" placeholder="CTC (e.g. 1500000)" required>
+                <input type="text" id="compLocation" placeholder="Location" required>
+                <button type="submit">Save Company</button>
+            </form>
+            <div id="companyList" class="list-container">
+                <div class="text-muted-info">Loading companies...</div>
+            </div>
+        </div>
+
+        <!-- 2. STUDENTS SECTION -->
+        <div class="section-card">
+            <h2>Students</h2>
+            <form id="studentForm">
+                <input type="text" id="studName" placeholder="Full Name" required>
+                <input type="email" id="studEmail" placeholder="Email Address" required>
+                <input type="text" id="studBatch" placeholder="Batch Year (e.g. 2026)" required>
+                <button type="submit">Save Student</button>
+            </form>
+            <div id="studentList" class="list-container">
+                <div class="text-muted-info">Loading students...</div>
+            </div>
+        </div>
+
+        <!-- 3. INTERVIEWS SECTION -->
+        <div class="section-card">
+            <h2>Interviews</h2>
+            <form id="interviewForm">
+                <select id="intStudent" required><option value="">Select Student</option></select>
+                <select id="intCompany" required><option value="">Select Company</option></select>
+                <input type="date" id="intDate" required>
+                <select id="intResult" required>
+                    <option value="Pending">Pending</option>
+                    <option value="Selected">Selected</option>
+                    <option value="Rejected">Rejected</option>
+                </select>
+                <button type="submit">Schedule Interview</button>
+            </form>
+            <div id="interviewList" class="list-container">
+                <div class="text-muted-info">Loading interviews...</div>
+            </div>
+        </div>
+    </div>
+
+    <script src="app.js"></script>
+</body>
+</html>
